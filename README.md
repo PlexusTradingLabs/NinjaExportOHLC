@@ -231,4 +231,6 @@ To force a full refetch: check **"Replace existing data"** before clicking EXPOR
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Mozilla Public License 2.0 (MPL-2.0) — see [LICENSE](LICENSE).
+
+Copyright © 2026 Rick L Bird.
