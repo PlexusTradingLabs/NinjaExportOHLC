@@ -53,9 +53,29 @@ PowerShell from this repo directory:
 
 ```powershell
 # After ensuring NinjaTrader 8 is closed:
-.\Install-NinjaExportOHLC.ps1                  # base AddOn only
-.\Install-NinjaExportOHLC.ps1 -IncludePlexus   # also install Plexus partial
+.\Install-NinjaExportOHLC.ps1                                 # base AddOn only
+.\Install-NinjaExportOHLC.ps1 -IncludePlexus                  # also install Plexus partial
+.\Install-NinjaExportOHLC.ps1 -InstallMissing                 # auto-fetch missing DLLs from official upstreams
+.\Install-NinjaExportOHLC.ps1 -InstallMissing -Upgrade        # also replace OLDER existing DLLs with the pinned versions
+.\Install-NinjaExportOHLC.ps1 -IncludePlexus -InstallMissing  # combine flags freely
 ```
+
+**`-InstallMissing`** auto-fetches the following from official NuGet feeds + duckdb.org:
+
+| DLL | Source | Pinned version (override via `-…Version` params) |
+|---|---|---|
+| `DuckDB.NET.Data.dll` | NuGet `DuckDB.NET.Data.Full` (lib/netstandard2.0) | `1.4.3` |
+| `DuckDB.NET.Bindings.dll` | NuGet `DuckDB.NET.Bindings.Full` (lib/netstandard2.0) | `1.4.3` |
+| `duckdb.dll` (native) | Same as above (runtimes/win-x64/native) | `1.4.3` |
+| `System.Memory.dll` | NuGet `System.Memory` (lib/net462 facade) | `4.6.0` |
+| `System.Numerics.Vectors.dll` | NuGet `System.Numerics.Vectors` | `4.6.0` |
+| `System.Runtime.CompilerServices.Unsafe.dll` | NuGet `System.Runtime.CompilerServices.Unsafe` | `6.1.0` |
+
+Uses only built-in PowerShell (`Invoke-WebRequest`, `Expand-Archive`) — no `nuget.exe` / `dotnet` / VS required. Works on a base Windows 10/11 install with internet access.
+
+**`-Upgrade`**: by default, the script skips downloads if a DLL is already present. With `-Upgrade`, it also compares assembly versions of existing DLLs against the pinned defaults and replaces anything older.
+
+**Why pin to 1.4.x?** Starting with `DuckDB.NET 1.5.0`, the package dropped `netstandard2.0` in favor of `net8.0` and `net10.0` only — those don't load on NinjaTrader 8 (which runs on .NET Framework 4.8). The 1.4.x line is the last Framework-compatible series. The script refuses any `-DuckDBNetVersion` outside `1.4.3 → 1.4.x`.
 
 The script:
 - Verifies NT 8 is installed and not running
